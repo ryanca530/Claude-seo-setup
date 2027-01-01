@@ -1,0 +1,15 @@
+{
+  "name": "the-island",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A living island: eighty shipwreck survivors build a society.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test --test-concurrency=4 tests/*.test.mjs",
+    "test:sim": "node --test --test-concurrency=4 tests/sim-*.test.mjs",
+    "test:ui": "node --test tests/ui-*.test.mjs",
+    "screenshots": "node tools/screenshots.mjs"
+  }
+}

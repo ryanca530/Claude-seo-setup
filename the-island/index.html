@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Island</title>
+<meta name="claude:search" content="A living island simulation in the browser. Eighty shipwreck survivors, each drawn and animated, gather food, build, fall in love, argue, elect leaders, split into factions, grow old and die on a painted island seen from above. Watch, follow any person, read their relationships and family tree, or skip years ahead. Similar to a god game or colony sim.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f7186">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f7186'/%3E%3Cellipse cx='16' cy='23' rx='12' ry='5' fill='%23ecd9a4'/%3E%3Cellipse cx='16' cy='21' rx='8' ry='3.4' fill='%236fa445'/%3E%3Cpath d='M16 21C15 15 16 11 18 8' stroke='%236d5138' stroke-width='2' fill='none'/%3E%3Cpath d='M18 8c-4-3-8-1-9 2 4-2 7-1 9-2zm0 0c3-4 8-2 9 1-4-2-7 0-9-1z' fill='%233f8a3e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="The island. Drag to move, scroll or pinch to zoom, click anyone to follow them."></canvas>
+
+<div id="ui" hidden>
+  <header id="top">
+    <button id="place" class="place" title="About this settlement"><strong id="isle"></strong><span id="date"></span></button>
+    <dl id="stats">
+      <div title="Weather"><dt>Weather</dt><dd id="st-weather"></dd></div>
+      <div title="People living on the island"><dt>People</dt><dd id="st-pop"></dd></div>
+      <div title="Food in store, and how many days it will last"><dt>Food</dt><dd id="st-food"></dd></div>
+      <div title="Water in store"><dt>Water</dt><dd id="st-water"></dd></div>
+      <div class="wide" title="How the main settlement is doing"><dt>Settlement</dt><dd id="st-status"></dd></div>
+    </dl>
+    <nav id="views" aria-label="Views">
+      <button data-view="search" title="Search ( / )"></button>
+      <button data-view="web" title="Relationship web"></button>
+      <button data-view="tree" title="Family tree"></button>
+      <button data-view="history" title="History"></button>
+      <button data-view="menu" title="Save, load and new island"></button>
+    </nav>
+  </header>
+  <p id="caption" aria-live="polite" hidden></p>
+  <ol id="ticker" aria-label="Latest events"></ol>
+  <footer id="bar">
+    <div class="group" role="group" aria-label="Speed">
+      <button id="sp0" title="Pause (space)"></button><button id="sp1" title="Normal speed (1)"></button><button id="sp2" title="Fast (2)"></button><button id="sp3" title="Very fast (3)"></button>
+    </div>
+    <div class="group" role="group" aria-label="Jump ahead"><button id="skip" class="txt" aria-haspopup="true" aria-expanded="false">Jump ahead</button></div>
+    <div class="group"><button id="drama" class="txt" aria-pressed="false" title="Let the camera find the drama (F)">Follow the drama</button></div>
+    <div class="group zoom" role="group" aria-label="Zoom"><button id="zout" title="Zoom out (-)"></button><button id="zin" title="Zoom in (+)"></button><button id="whole" title="See the whole island (0)"></button></div>
+  </footer>
+  <div id="skipmenu" class="pop" hidden><button data-days="3">One month</button><button data-days="36">One year</button><button data-days="360">Ten years</button></div>
+  <aside id="panel" hidden aria-label="Details"></aside>
+  <section id="drawer" hidden aria-label="View"></section>
+</div>
+
+<div id="load"><div><h1>The Island</h1><p id="loadmsg">The Meridian is going down.</p><div class="prog"><i id="loadbar"></i></div></div></div>
+<div id="jump" hidden role="status"><div><h2 id="jdate"></h2><p id="jmsg"></p><div class="prog"><i id="jbar"></i></div><button id="jstop">Stop here</button></div></div>
+<div id="dialog" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
