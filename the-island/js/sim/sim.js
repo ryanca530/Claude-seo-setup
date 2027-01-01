@@ -8,6 +8,12 @@ import { Social } from './social.js';
 import { Society } from './society.js';
 import { Build } from './build.js';
 import { Events } from './events.js';
+import { Fast } from './fast.js';
+import { History } from './history.js';
+import { Houses } from './houses.js';
+import { Arcs } from './arcs.js';
+import { Outside } from './outside.js';
+import { Director } from './director.js';
 
 export const SAVE_VERSION = 1;
 export const SPEED = .19; // tiles per simulated minute on open ground
@@ -18,7 +24,7 @@ export class Sim {
     this.t = 6.5 * 60; this.coarse = false; this.fx = []; this.drama = []; this.byId = new Map(); this.bById = new Map();
     this.s = { nextId: 1, nextB: 1, usedNames: {}, flags: {}, deaths: 0, births: 0, killed: {} };
     this.people = []; this.living = []; this.buildings = []; this.setts = []; this.factions = []; this.creeds = []; this.customs = []; this.families = {};
-    this.history = []; this.animals = []; this.graves = []; this.visitor = null;
+    this.history = []; this.register = []; this.animals = []; this.graves = []; this.visitor = null;
     this.weather = { k: 'clear', until: 1440, rain: 0, wind: .2, cloud: .15, drought: 0, flood: 0, temp: .6 };
     if (!blank) this.begin(n);
   }
@@ -52,13 +58,6 @@ export class Sim {
   get year() { return Math.floor(this.day / D.YEAR) + 1; }
   dateText(t = this.t) { const d = Math.floor(t / D.DAY); return `${D.SEASONS[Math.floor((d % D.YEAR) / D.SEASON)]}, day ${d % D.SEASON + 1}, Year ${Math.floor(d / D.YEAR) + 1}`; }
 
-  log(k, txt, ids = [], x = null, y = null, imp = 2, sett = null) {
-    const e = { t: this.t, k, txt, ids: ids.filter(i => i != null), x, y, imp, sett };
-    this.history.push(e);
-    if (this.history.length > 5000) { let w = 0; for (let i = 1; i < 2000; i++) if (this.history[i].imp < this.history[w].imp) w = i; this.history.splice(w, 1); }
-    if (!this.coarse) { this.fx.push({ k: 'log', e }); if (x != null) this.noteDrama(x, y, imp * 20, txt, e.ids); }
-    return e;
-  }
   noteDrama(x, y, w, txt, ids) { if (this.coarse) return; this.drama.push({ t: this.t, x, y, w, txt, ids }); if (this.drama.length > 60) this.drama.shift(); }
   say(p, txt, icon = null, w = 0, q = null) { if (this.coarse) return; this.fx.push({ k: 'say', id: p.id, txt, icon }); if (w) this.noteDrama(p.x, p.y, w, txt, q ? [p.id, q.id] : [p.id]); }
   puff(k, x, y, n = 1) { if (!this.coarse) this.fx.push({ k, x, y, n }); }
@@ -76,7 +75,9 @@ export class Sim {
     if (this._died) { this.living = this.living.filter(p => !p.dead); this._died = false; }
   }
   // Skip ahead with the same rules, but without walking every step of every path.
+  // 'fast' settles whole days at a time and is meant for years and decades.
   runDays(days, coarse = true) {
+    if (coarse === 'fast') return this.runFast(days);
     const was = this.coarse; this.coarse = coarse; const end = this.t + days * D.DAY, dt = coarse ? 10 : 2;
     while (this.t < end) this.step(dt);
     this.coarse = was; if (coarse) this.settle();
@@ -165,8 +166,8 @@ export class Sim {
 
   // --- saving --------------------------------------------------------------------
   save() {
-    const keep = ['t', 's', 'people', 'buildings', 'factions', 'creeds', 'customs', 'families', 'history', 'animals', 'graves', 'weather', 'visitor'];
-    const o = { v: SAVE_VERSION, seed: this.seed, rng: this.rng.s, world: this.world.save(), setts: this.setts.map(S => { const c = { ...S }; delete c._m; delete c._mt; return c; }) };
+    const keep = ['t', 's', 'people', 'buildings', 'factions', 'creeds', 'customs', 'families', 'history', 'register', 'animals', 'graves', 'weather', 'visitor'];
+    const o = { v: SAVE_VERSION, seed: this.seed, rng: this.rng.s, world: this.world.save(), setts: this.setts.map(S => { const c = { ...S }; for (const k in c) if (k[0] === '_') delete c[k]; return c; }) };
     for (const k of keep) o[k] = this[k];
     return JSON.stringify(o);
   }
@@ -174,13 +175,14 @@ export class Sim {
     const o = typeof str === 'string' ? JSON.parse(str) : str;
     if (!o || o.v !== SAVE_VERSION || !Array.isArray(o.people)) throw new Error('This is not a saved island.');
     const sim = new Sim(o.seed, 0, true);
-    for (const k of ['t', 's', 'people', 'buildings', 'factions', 'creeds', 'customs', 'families', 'history', 'animals', 'graves', 'weather', 'visitor', 'setts']) sim[k] = o[k];
+    for (const k of ['t', 's', 'people', 'buildings', 'factions', 'creeds', 'customs', 'families', 'history', 'register', 'animals', 'graves', 'weather', 'visitor', 'setts']) if (o[k] !== undefined) sim[k] = o[k];
     sim.rng.s = o.rng; sim.world.load(o.world);
-    for (const p of sim.people) { sim.byId.set(p.id, p); if (!p.dead) sim.living.push(p); p.px = p.x; p.py = p.y; }
+    for (const p of sim.people) { sim.byId.set(p.id, p); if (!p.dead) { sim.living.push(p); p.px = p.x; p.py = p.y; } }
     for (const b of sim.buildings) sim.bById.set(b.id, b);
     for (const a of sim.animals) { a.px = a.x; a.py = a.y; }
+    if (!sim.s.h) sim.adoptOldSave();
     return sim;
   }
 }
-Object.assign(Sim.prototype, Tasks, Social, Society, Build, Events);
+for (const M of [Tasks, Social, Society, Build, Events, Fast, History, Houses, Arcs, Outside, Director]) Object.defineProperties(Sim.prototype, Object.getOwnPropertyDescriptors(M));
 export { D, age, full, W, H, T };

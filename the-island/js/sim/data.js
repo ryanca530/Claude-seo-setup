@@ -77,3 +77,104 @@ export const LAWS = {
   reason: { n: 'The Plain Rule', d: 'Omens have no place in decisions.', ax: ['faith', -1] },
   work: { n: 'Hands for Bread', d: 'Those who can work and do not, eat last.', ax: ['share', -.5] },
 };
+
+// ---- history ------------------------------------------------------------------------------------
+// Buildings that only later ages can raise
+Object.assign(BUILD, {
+  hut: { n: 'Hut', w: 3, h: 2, lab: 480, mat: { wood: 16, fiber: 5 }, hp: 80, cap: 5, q: 2 },
+  cottage: { n: 'Timber cottage', w: 3, h: 2, lab: 700, mat: { wood: 22, stone: 3 }, hp: 130, cap: 6, q: 3 },
+  row: { n: 'Brick row house', w: 3, h: 2, lab: 1100, mat: { clay: 26, stone: 6, wood: 8 }, hp: 260, cap: 9, q: 5 },
+  house: { n: 'Timber house', w: 3, h: 3, lab: 900, mat: { wood: 24, stone: 6, clay: 4 }, hp: 160, cap: 7, q: 3 },
+  stonehouse: { n: 'Stone house', w: 3, h: 3, lab: 1400, mat: { stone: 34, wood: 10 }, hp: 320, cap: 9, q: 4 },
+  brick: { n: 'Brick house', w: 3, h: 3, lab: 1500, mat: { clay: 38, stone: 8, wood: 10 }, hp: 320, cap: 12, q: 5 },
+  manor: { n: 'Great house', w: 4, h: 3, lab: 2400, mat: { stone: 50, clay: 24, wood: 24 }, hp: 420, cap: 12, q: 6 },
+  hall: { n: 'Council hall', w: 5, h: 3, lab: 1700, mat: { wood: 46, stone: 20 }, hp: 260 },
+  infirmary: { n: 'Clinic', w: 4, h: 2, lab: 900, mat: { wood: 24, stone: 8, fiber: 6 }, hp: 160 },
+  smithy: { n: 'Forge', w: 3, h: 2, lab: 800, mat: { stone: 22, clay: 10, wood: 8 }, hp: 200 },
+  kiln: { n: 'Pottery kiln', w: 2, h: 2, lab: 520, mat: { clay: 18, stone: 10 }, hp: 200 },
+  sawmill: { n: 'Sawmill', w: 4, h: 2, lab: 1000, mat: { wood: 34, stone: 8 }, hp: 170 },
+  mill: { n: 'Windmill', w: 3, h: 3, lab: 1300, mat: { stone: 24, wood: 30, cloth: 4 }, hp: 240 },
+  warehouse: { n: 'Warehouse', w: 4, h: 3, lab: 1200, mat: { wood: 36, stone: 14 }, hp: 220, store: 1600 },
+  harbor: { n: 'Harbour', w: 3, h: 2, lab: 2200, mat: { wood: 50, stone: 40 }, hp: 340, coast: 1 },
+  shipyard: { n: 'Shipyard', w: 4, h: 2, lab: 1900, mat: { wood: 70, stone: 12 }, hp: 260, coast: 1 },
+  lighthouse: { n: 'Lighthouse', w: 2, h: 2, lab: 2600, mat: { stone: 70, clay: 16, wood: 10 }, hp: 420 },
+  archive: { n: 'Archive', w: 3, h: 3, lab: 1500, mat: { stone: 30, clay: 14, wood: 14 }, hp: 300 },
+  counting: { n: 'Counting house', w: 3, h: 3, lab: 1300, mat: { stone: 22, clay: 18, wood: 12 }, hp: 300 },
+  press: { n: 'Printing house', w: 3, h: 3, lab: 1500, mat: { clay: 26, wood: 18, iron: 6 }, hp: 260 },
+  fountain: { n: 'Public fountain', w: 2, h: 2, lab: 900, mat: { stone: 26, clay: 12 }, hp: 300 },
+  watch: { n: 'Watch house', w: 3, h: 2, lab: 900, mat: { wood: 14, stone: 18 }, hp: 220 },
+  fort: { n: 'Stone fort', w: 4, h: 3, lab: 2600, mat: { stone: 80, wood: 20 }, hp: 600 },
+  mission: { n: 'Mission chapel', w: 4, h: 3, lab: 1500, mat: { wood: 40, stone: 16 }, hp: 240 },
+  tavern: { n: 'Tavern', w: 4, h: 2, lab: 900, mat: { wood: 26, stone: 6 }, hp: 170 },
+  statue: { n: 'Statue', w: 2, h: 2, lab: 900, mat: { stone: 24 }, hp: 500 },
+});
+for (const k in BUILD) if (BUILD[k].cap) BUILD[k].q ??= 1;
+export const HOMES = ['manor', 'brick', 'row', 'stonehouse', 'house', 'cottage', 'hut', 'lean'];
+// what a home can be rebuilt into without moving it
+export const UPGRADE = { hut: [['row', 'kiln', 'brickwork'], ['cottage', 'sawmill']], cottage: [['row', 'kiln', 'brickwork']], house: [['brick', 'kiln', 'brickwork'], ['stonehouse', 'masonry']], stonehouse: [] };
+
+Object.assign(LAWS, {
+  firecode: { n: 'The Fire Code', d: 'No thatch within a lane of another roof. New walls are to be brick or stone.', ax: ['order', .3], perm: 1 },
+  watch: { n: 'The Night Watch', d: 'Four people walk the lanes until dawn, and are paid for it.', ax: ['order', .4], perm: 1 },
+  quarantine: { n: 'The Yellow Cloth', d: 'A house with sickness hangs a yellow cloth, and nobody crosses its step for nine days.', ax: ['order', .4], perm: 1 },
+  forest: { n: 'The Standing Trees', d: 'For every tree taken, one is planted. The old grove is not to be touched.', ax: ['share', .3], perm: 1 },
+  bloodprice: { n: 'The Blood Price', d: 'A death is paid for in goods and labour, not in another death.', ax: ['order', .3], perm: 1 },
+  firstborn: { n: 'The Undivided House', d: 'House, field and trade pass whole to the eldest. The others must make their own way.', ax: ['share', -.6], perm: 1 },
+  equalshare: { n: 'The Equal Portion', d: 'What the dead leave is divided among all their children alike.', ax: ['share', .5], perm: 1 },
+  panther: { n: 'The Beasts\' Share', d: 'The panthers of the high den are not to be hunted, and nobody goes there.', ax: ['faith', .5], perm: 1 },
+  wages: { n: 'The Diggers\' Charter', d: 'No one hauls stone after dusk, and a day\'s work is paid the day it is done.', ax: ['share', .6], perm: 1 },
+  tithe: { n: 'The Tenth Basket', d: 'One basket in ten goes to the temple.', ax: ['faith', .8], perm: 1 },
+  tolerance: { n: 'The Two Doors', d: 'Nobody is asked at the store which way they pray.', ax: ['faith', -.3], perm: 1 },
+  schooling: { n: 'Letters for All', d: 'Every child sits in the school until twelve, whoever their parents are.', ax: ['share', .3], perm: 1 },
+  openport: { n: 'The Open Port', d: 'Any ship that pays the harbour due may land.', ax: ['home', -.3], perm: 1 },
+  hidden: { n: 'The Dark Shore', d: 'No fires on the seaward side, and no one answers a sail.', ax: ['home', .6], perm: 1 },
+});
+
+export const ERAS = [
+  { n: 'Survival', d: 'Shelter, water, food, and the dark beyond the fire.', opens: 'Shelters, fires, wells and the first fields', jobs: 'Foragers, fishers, woodcutters, builders', inst: 'A leader chosen round the fire', trouble: 'Hunger, beasts and despair' },
+  { n: 'Settlement', d: 'People stop sleeping in their clothes. They plan for a year they have not seen.', opens: 'Huts, granary, dock, workshop, kiln', jobs: 'Crafters, healers, a teacher, a trader', inst: 'Laws, customs and the first faith', trouble: 'Thieves, quarrels over what belongs to whom, and fire in the thatch' },
+  { n: 'Town', d: 'There are lanes, and people on them who do not know each other.', opens: 'Timber and stone houses, forge, sawmill, council hall, roads', jobs: 'Sawyers, smiths, masons, the watch', inst: 'The council, the school, the great houses', trouble: 'Rich and poor, filth, and families that remember' },
+  { n: 'Island Society', d: 'No single place can speak for the island any more.', opens: 'Brick quarters, mills, harbour, archive, counting house', jobs: 'Clerks, millers, carters, harbour hands', inst: 'Written law, trade tokens, treaties', trouble: 'Borders, tolls, debt and belief' },
+  { n: 'Contact', d: 'The sea has started to answer. Nobody agrees what to say back.', opens: 'Lighthouse, shipyard, printing house, fort', jobs: 'Shipwrights, pilots, printers', inst: 'A policy toward the world', trouble: 'Foreign sickness, foreign gods, and the wish to leave' },
+];
+
+// Every discovery needs hands that do the work, things to do it with, and a reason. cost is in days of thought.
+export const TECH = {
+  granary: { n: 'Raised granary', era: 0, cost: 9, jobs: ['forager', 'farmer', 'builder'], d: 'Grain kept dry on stilts lasts the winter.' },
+  boats: { n: 'Fishing boats', era: 0, cost: 16, jobs: ['fisher', 'woodcutter'], d: 'Hulls light enough to launch through surf.' },
+  kiln: { n: 'Pottery kiln', era: 1, cost: 90, jobs: ['crafter', 'miner', 'cook'], pre: [], d: 'Jars that keep out rats. Later, bricks.' },
+  council: { n: 'The council', era: 1, cost: 130, jobs: ['leader', 'trader', 'priest', 'guard'], d: 'More than one voice, and a room to keep them in.' },
+  forge: { n: 'The forge', era: 1, cost: 120, jobs: ['crafter', 'miner'], pre: ['kiln'], iron: 1, d: 'Red ore becomes axes, hinges, ploughs and knives.' },
+  sawmill: { n: 'Sawmill', era: 1, cost: 210, jobs: ['woodcutter', 'builder', 'crafter'], d: 'Straight boards. Houses stop leaning.' },
+  school: { n: 'The school', era: 1, cost: 130, jobs: ['teacher', 'healer', 'priest'], d: 'What one person knows stops dying with them.' },
+  roads: { n: 'Paved roads', era: 1, cost: 260, jobs: ['builder', 'miner', 'trader'], d: 'Carts, in any weather.' },
+  clinic: { n: 'The clinic', era: 2, cost: 330, jobs: ['healer'], d: 'Beds, clean hands, and a book of what worked.' },
+  masonry: { n: 'Cut stone', era: 2, cost: 380, jobs: ['miner', 'builder'], pre: ['roads'], d: 'Walls that outlive whoever raised them.' },
+  irrigation: { n: 'Irrigation', era: 2, cost: 430, jobs: ['farmer', 'carrier'], d: 'The river is led to the fields.' },
+  brickwork: { n: 'Brickwork', era: 2, cost: 520, jobs: ['crafter', 'builder'], pre: ['kiln', 'masonry'], d: 'Streets that do not burn.' },
+  writing: { n: 'The archive', era: 2, cost: 620, jobs: ['teacher', 'leader', 'priest'], pre: ['school', 'council'], d: 'Laws, debts and grudges, all written down.' },
+  tokens: { n: 'Trade tokens', era: 2, cost: 640, jobs: ['trader', 'crafter', 'leader'], pre: ['kiln'], sett: 2, d: 'Stamped clay, good for a basket of grain in any settlement.' },
+  mill: { n: 'Windmill', era: 2, cost: 760, jobs: ['farmer', 'cook', 'crafter'], pre: ['sawmill'], d: 'The wind does the work of thirty arms.' },
+  harbor: { n: 'The harbour', era: 3, cost: 900, jobs: ['fisher', 'builder', 'trader'], pre: ['boats', 'masonry'], d: 'A stone arm against the swell.' },
+  sanitation: { n: 'Drains and fountains', era: 3, cost: 1000, jobs: ['healer', 'builder', 'carrier'], pre: ['brickwork', 'clinic'], d: 'Clean water in, foul water out.' },
+  lighthouse: { n: 'The lighthouse', era: 3, cost: 1100, jobs: ['fisher', 'builder', 'explorer'], pre: ['harbor'], d: 'The island can be seen. Not everyone wanted that.' },
+  shipbuilding: { n: 'Shipbuilding', era: 3, cost: 1350, jobs: ['woodcutter', 'builder', 'fisher'], pre: ['harbor', 'sawmill', 'forge'], d: 'Hulls that could cross an ocean.' },
+  press: { n: 'The printing press', era: 4, cost: 1300, jobs: ['teacher', 'crafter', 'leader'], pre: ['writing', 'forge'], d: 'Anyone can be wrong in front of everyone.' },
+};
+
+export const GOV = {
+  circle: { n: 'The circle', d: 'Leaders are picked round the fire, and sent back to work.', term: 3 },
+  chief: { n: 'A chief for life', d: 'One person decides until they die.', term: 0 },
+  council: { n: 'The council', d: 'A leader answers to a room of elected heads.', term: 5 },
+  house: { n: 'A ruling house', d: 'Leadership passes by blood.', term: 0 },
+  temple: { n: 'Rule by the faithful', d: 'The keeper of the faith also keeps the store.', term: 0 },
+  charter: { n: 'The written charter', d: 'The leader is bound by words on paper, and leaves when they say so.', term: 4 },
+};
+export const SPEC = {
+  fishing: { n: 'fishing town', g: 'fish', names: ['Netherhaven', 'Gullrest', 'Saltmarsh', 'Merrow'] }, farming: { n: 'farming country', g: 'grain', names: ['Long Acre', 'Highmeadow', 'Fairhope', 'Goldenrod'] },
+  timber: { n: 'timber town', g: 'wood', names: ['Thornfield', 'Axeholm', 'Broadpine', 'Underwood'] }, mining: { n: 'mining town', g: 'iron', names: ['Redhollow', 'Ironstrand', 'Cold Seam', 'Stonegate'] },
+  pottery: { n: 'pottery town', g: 'clay', names: ['Claybank', 'Kilnford', 'Redbrook', 'Ashpit'] }, port: { n: 'trading port', g: 'cloth', names: ['Cold Harbour', 'Second Landing', 'Farewell Point', 'Anchorage'] },
+  faith: { n: 'holy town', g: 'herbs', names: ['Stillwater', 'Eastering', 'Quietstone', 'Vesper'] },
+};
+export const MORENAMES = ['Newhaven', 'Greywater', 'Lantern Hill', 'Driftmoor', 'Hollowbrook', 'Windreach', 'Firstlight', 'Marrowfen'];
+export const EPITHET = { wall: 'the Wall-Builder', road: 'the Road-Maker', school: 'the Teacher', temple: 'the Devout', harbor: 'the Harbour-Builder', colony: 'the Founder', peace: 'the Peacemaker', war: 'the Hard-Handed', law: 'the Lawgiver', brick: 'the Rebuilder', fed: 'the Provider', hunger: 'the Hungry', short: 'the Brief', long: 'the Old', hall: 'the Just', market: 'the Merchant', lighthouse: 'the Lamplighter', hero: 'Pantherbane' };

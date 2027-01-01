@@ -143,7 +143,7 @@ export class World {
     this.cost = new Float32Array(N); this.waterCost = new Float32Array(N); this.block = new Uint8Array(N);
     this.fence = new Uint8Array(N); this.road = new Uint8Array(N); this.trail = new Uint8Array(N); this.wear = new Uint16Array(N);
     this.bridge = new Uint8Array(N); this.explored = new Uint8Array(N); this.exploredCount = 0; this.exVer = 1; this.trailVer = 1;
-    this.navVer = 1; this.cache = new Map(); this.fields = new Map();
+    this.navVer = 1; this.cache = new Map(); this.fields = new Map(); this.near = new Map();
     this._g = new Float64Array(N); this._from = new Int32Array(N); this._st = new Int32Array(N); this._stamp = 0;
     this._heap = new Int32Array(N * 4); this._hk = new Float64Array(N * 4);
     this.recost();
@@ -271,6 +271,8 @@ export class World {
     this.cache.set(key, res);
     return res;
   }
+  // Everything of certain kinds within a long walk of a point, nearest first. Nodes never move, so the list keeps.
+  nearList(x, y, kinds) { const f = this.field(x, y), key = ((y | 0) * W + (x | 0)) + kinds.join(), hit = this.near.get(key); if (hit && hit.f === f) return hit.L; const L = []; for (const k of kinds) for (const id of this.nodeBy[k] || []) { const n = this.nodes[id], d = f[(n.y | 0) * W + (n.x | 0)]; if (d <= 70) L.push([d, id]); } L.sort((a, b) => a[0] - b[0] || a[1] - b[1]); this.near.set(key, { f, L }); return L; }
   // Travel distance from a point over terrain and bridges only, so that it is the same after a reload.
   field(x, y) {
     const src = (y | 0) * W + (x | 0), key = src; let f = this.fields.get(key); if (f) return f;

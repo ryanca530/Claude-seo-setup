@@ -20,21 +20,21 @@ export const ACT = {
   } },
   fed: { end(sim, p) { const S = sim.S(p); if (p.needs.hunger < 75) p.needs.hunger = Math.min(100, p.needs.hunger + 60 * sim.takeFood(S, .6) / .6); if (S.stock.water >= 1) S.stock.water -= 1; p.needs.thirst = 100; } },
   drink: { end(sim, p, s) { const S = sim.S(p); if (s.store) { if (S.stock.water < 1) return false; S.stock.water -= 1; } p.needs.thirst = Math.min(100, p.needs.thirst + 82); } },
-  sleep: { start(sim, p) { if (!sim.coarse) sim.say(p, null, 'zzz'); }, tick(sim, p, s) { if (p.needs.energy >= 99 && sim.tod > 5 && sim.tod < 20) s.e = s.d; }, end(sim, p) { const h = p.home && sim.b(p.home), n = p.needs; n.comfort = clamp(n.comfort + (h ? { lean: 2, hut: 7, house: 12 }[h.type] || 3 : -6), 0, 100); } },
+  sleep: { start(sim, p) { if (!sim.coarse) sim.say(p, null, 'zzz'); }, tick(sim, p, s) { if (p.needs.energy >= 99 && sim.tod > 5 && sim.tod < 20) s.e = s.d; }, end(sim, p) { const h = p.home && sim.b(p.home), n = p.needs; n.comfort = clamp(n.comfort + (h ? D.BUILD[h.type].q * 3.5 || 3 : -6), 0, 100); } },
   gather: { end(sim, p, s) {
     const n = sim.world.nodes[s.n], sk = p.sk.forage; learn(p, 'forage', .012);
     if (s.r === 'food') { const g = Math.min(Math.floor(n.food), Math.round(5 + sk * 6)); if (g < 1) return; n.food -= g; sim.pick(p, 'fruit', g); }
     else { const g = Math.min(n.res, Math.round(3 + sk * 4)); n.res -= g; if (g) sim.pick(p, n.k === 'herb' ? 'herbs' : 'fiber', g); }
   } },
-  fish: { end(sim, p, s) { const f = s.f != null ? sim.world.fish[s.f] : null, rough = sim.weather.k === 'storm' ? .3 : 1, dry = f && !f.sea && sim.weather.drought > 20 ? .4 : 1; let g = (4.5 + p.sk.fish * 9) * (f ? .35 + .65 * f.n / f.max : 1.45) * rough * dry * sim.rng.range(.6, 1.3) * sim.toolBonus(sim.S(p)); g = Math.round(f ? Math.min(g, f.n) : g); if (f) f.n = Math.max(0, f.n - g); learn(p, 'fish', .014); if (g > 0) { sim.pick(p, 'fish', g); if (!sim.coarse) sim.say(p, null, 'fish'); } } },
+  fish: { end(sim, p, s) { const f = s.f != null ? sim.world.fish[s.f] : null, rough = sim.weather.k === 'storm' ? .3 : 1, dry = f && !f.sea && sim.weather.drought > 20 ? .4 : 1; let g = (4.5 + p.sk.fish * 9) * (f ? .35 + .65 * f.n / f.max : 1.45) * rough * dry * sim.rng.range(.6, 1.3) * sim.toolBonus(sim.S(p)); g = Math.round((f ? Math.min(g, f.n) : g) * sim.yieldOf(sim.S(p), 'fish')); if (f) f.n = Math.max(0, f.n - g); learn(p, 'fish', .014); if (g > 0) { sim.pick(p, 'fish', g); if (!sim.coarse) sim.say(p, null, 'fish'); } } },
   hunt: { end(sim, p, s) {
     const a = sim.animals.find(a => a.id === s.an); if (!a) return; learn(p, 'hunt', .02); const rng = sim.rng;
     if (rng.chance(.35 + p.sk.hunt * .5)) { sim.animals.splice(sim.animals.indexOf(a), 1); sim.puff('feathers', a.x, a.y); sim.pick(p, 'meat', { deer: 18, boar: 20, goat: 13, fowl: 5, turtle: 9, panther: 8 }[a.k] || 5);
       if (a.k === 'panther') { p.rep += 14; sim.deed(p, 'slew a panther'); sim.log('hunt', `${full(p)} kills one of the panthers of ${sim.world.names.den}.`, [p.id], p.x, p.y, 4); for (const q of sim.members(sim.S(p))) { q.needs.safety = Math.min(100, q.needs.safety + 15); const r = sim.rel(q, p); r.resp += 10; } } }
     else { a.flee = sim.t + 60; if ((a.k === 'boar' && rng.chance(.2)) || (a.k === 'panther' && rng.chance(.5))) sim.hurt(p, a.k === 'boar' ? 'a boar gore' : 'a panther mauling', rng.range(18, a.k === 'boar' ? 45 : 70), a.k === 'boar' ? 'killed by a wild boar' : 'taken by a panther'); }
   } },
-  chop: { end(sim, p, s) { const n = sim.world.nodes[s.n], g = Math.min(n.wood, Math.round((3.5 + p.sk.wood * 4) * sim.toolBonus(sim.S(p)))); n.wood -= g; learn(p, 'wood', .012); if (n.wood < .5) { n.gone = sim.day + 1; n.wood = 0; n.food = 0; sim.puff('treefall', n.x, n.y); } if (g) sim.pick(p, 'wood', g); if (sim.rng.chance(.0025)) sim.hurt(p, 'a crushed foot', sim.rng.range(20, 50), 'killed by a falling tree'); } },
-  mine: { end(sim, p, s) { const n = sim.world.nodes[s.n], g = Math.min(n.res, Math.round((3 + p.sk.mine * 4) * sim.toolBonus(sim.S(p)))); n.res -= g; learn(p, 'mine', .012); if (g) sim.pick(p, n.k, g); } },
+  chop: { end(sim, p, s) { const n = sim.world.nodes[s.n], g = Math.min(n.wood, Math.round((3.5 + p.sk.wood * 4) * sim.toolBonus(sim.S(p)))); n.wood -= g; learn(p, 'wood', .012); if (n.wood < .5) { n.gone = sim.day + 1; n.wood = 0; n.food = 0; sim.puff('treefall', n.x, n.y); } if (g) sim.pick(p, 'wood', Math.round(g * sim.yieldOf(sim.S(p), 'wood'))); if (sim.rng.chance(.0025)) sim.hurt(p, 'a crushed foot', sim.rng.range(20, 50), 'killed by a falling tree'); } },
+  mine: { end(sim, p, s) { const n = sim.world.nodes[s.n], g = Math.min(n.res, Math.round((3 + p.sk.mine * 4) * sim.toolBonus(sim.S(p)))); n.res -= g; learn(p, 'mine', .012); if (g) sim.pick(p, n.k, Math.round(g * sim.yieldOf(sim.S(p), 'mine'))); } },
   fill: { end(sim, p) { sim.pick(p, 'water', 24); } },
   salvage: { end(sim, p) { const f = sim.s.flags, r = sim.rng, left = f.salvage ?? 46; if (left <= 0) return; f.salvage = left - 1; const k = r.pick(['wood', 'wood', 'wood', 'tools', 'cloth', 'fiber', 'meal', 'herbs']); sim.pick(p, k, { wood: 7, tools: 2, cloth: 2, fiber: 4, meal: 8, herbs: 3 }[k]); if (left === 1) sim.log('wreck', 'The last useful plank is stripped from the Meridian. Only ribs stand out of the water now.', [p.id], sim.world.wreck.x, sim.world.wreck.y, 3); if (r.chance(.05) && p.items.length < 6) p.items.push({ n: r.pick(D.HEIRLOOMS), from: null, age: 0 }); } },
   drop: { end(sim, p) { sim.deposit(p); } },
@@ -70,6 +70,7 @@ export const ACT = {
 export const Tasks = {
   takeFood(S, n) { for (const k of FOODS) if (S.stock[k] >= n) { S.stock[k] -= n; return k === 'meal' ? n * 1.15 : n; } return 0; },
   foodOf(S) { let n = 0; for (const k of FOODS) n += S.stock[k]; return n; },
+  farmsOf(S) { return S._farms ||= this.buildings.filter(b => b.sett === S.id && b.type === 'farm' && b.done && !b.ruin); }, // refresh() clears it
   toolBonus(S) { return .75 + .5 * clamp(S.stock.tools / (S.pop * .4 + 1), 0, 1); },
   credit(p, v) { p.wealth += v * (this.S(p).laws.plots ? 1 : .35); },
   deed(p, k) { p.deeds[k] = (p.deeds[k] || 0) + 1; },
@@ -160,10 +161,10 @@ export const Tasks = {
 
   // nearest useful resource, measured by walking distance from the settlement
   findNode(p, S, kinds, ok, wild = false) {
-    const w = this.world, f = w.field(S.x, S.y); let best = null, bs = 1e9;
-    for (const k of kinds) for (const id of w.nodeBy[k] || []) {
+    const w = this.world; let best = null, bs = 1e9;
+    for (const [d, id] of w.nearList(S.x, S.y, kinds)) {
+      if (d > (wild ? 70 : 52) || d - 4.5 > bs) break; // nearest first, and nothing further on could score better
       const n = w.nodes[id]; if (n.gone || !ok(n)) continue; const o = (n.y | 0) * W + (n.x | 0); if (!w.explored[o] || w.block[o]) continue;
-      const d = f[o]; if (d > (wild ? 70 : 52)) continue;
       const s = d + Math.hypot(n.x - p.x, n.y - p.y) * .5 + hash2(id, p.id + this.day) * 9 - n.food * .3; if (s < bs) { bs = s; best = n; best._d = d; }
     }
     if (!best) return null; const q = w.nearestReach(best.x + (p.x < best.x ? -.7 : .7), best.y + .25); return { id: best.id, x: best.x, y: best.y, ax: q.x, ay: q.y, d: best._d };
@@ -193,7 +194,7 @@ export const Tasks = {
     if (!b) return null; return plan('work', `Hunting a ${b.k === 'fowl' ? 'jungle fowl' : b.k}`, [{ k: 'chase', an: b.id }, act('hunt', 20, { an: b.id }), ...this.toStore(p, S)]);
   },
   job_farmer(p, S) {
-    const fs = this.buildings.filter(b => b.sett === S.id && b.type === 'farm' && b.done && !b.ruin); if (!fs.length) return null;
+    const fs = this.farmsOf(S); if (!fs.length) return null;
     const ripe = fs.filter(b => b.crop.st === 2), idle = fs.filter(b => b.crop.st === 0 && this.season < 3), b = ripe.length ? ripe[p.id % ripe.length] : idle.length ? idle[p.id % idle.length] : this.season < 3 ? fs[(p.id + (this.t / 180 | 0)) % fs.length] : null; if (!b) return null;
     const q = this.world.nearestReach(b.x + this.rng.range(.3, b.w - .3), b.y + this.rng.range(.4, b.h - .3));
     return b.crop.st === 2 ? plan('work', 'Bringing in the harvest', [go(q.x, q.y), act('harvest', 45, { b: b.id }), ...this.toStore(p, S)]) : plan('work', b.crop.st ? 'Weeding and watering the field' : 'Breaking ground and sowing', [go(q.x, q.y), act('till', 100, { b: b.id })]);
@@ -219,12 +220,14 @@ export const Tasks = {
       if (b.lab < this.labourCap(b) - 1) return plan('work', `Building the ${nm}`, [go(q.x, q.y), act('build', 90, { b: b.id, fx: b.x + b.w / 2 > q.x ? 1 : -1 })]);
       for (const m in b.need) if ((b.got[m] || 0) + this.inbound(b, m) < b.need[m] && S.stock[m] >= 1) { const s = this.storeSpot(p, S); return plan('work', `Hauling ${m} for the ${nm}`, [go(s.x, s.y), act('take', 5, { b: b.id, m }), go(q.x, q.y), act('deliver', 6), act('build', 50, { b: b.id, fx: b.x + b.w / 2 > q.x ? 1 : -1 })]); }
     }
-    const dm = this.buildings.find(b => b.sett === S.id && b.done && !b.ruin && !b.fire && b.hp < b.max * .8 && b.type !== 'pile' && b.type !== 'farm'); if (dm) { const q = this.site(dm, p); return plan('work', `Repairing the ${D.BUILD[dm.type].n.toLowerCase()}`, [go(q.x, q.y), act('build', 90, { b: dm.id })]); }
+    const dm = this.damaged(S); if (dm) { const q = this.site(dm, p); return plan('work', `Repairing the ${D.BUILD[dm.type].n.toLowerCase()}`, [go(q.x, q.y), act('build', 90, { b: dm.id })]); }
     return S.stock.wood < S.want.wood + 20 ? this.job_woodcutter(p, S) : null;
   },
+  craftWant(S) { const st = S.stock; return st.tools < S.pop * .4 && st.wood >= 6 ? 'tools' : st.fiber >= 4 && st.cloth < S.pop * .5 ? 'cloth' : st.wood > S.want.wood + 25 ? 'goods' : st.wood >= S.want.wood && st.tools < S.pop ? 'tools' : null; },
+  damaged(S) { return this.buildings.find(b => b.sett === S.id && b.done && !b.ruin && !b.fire && b.hp < b.max * .8 && b.type !== 'pile' && b.type !== 'farm'); },
   job_crafter(p, S) {
-    const shop = S.has.smithy && S.stock.iron > 1 ? S.first.smithy : S.has.workshop ? S.first.workshop : null, b = shop && this.b(shop), q = b ? this.ring(b.x + b.w / 2, b.y + b.h + .6, p.id % 3) : this.ring(S.x, S.y, 3 + p.id % 8), st = S.stock;
-    const m = st.tools < S.pop * .4 && st.wood >= 6 ? 'tools' : st.fiber >= 4 && st.cloth < S.pop * .5 ? 'cloth' : st.wood > S.want.wood + 25 ? 'goods' : st.wood >= S.want.wood && st.tools < S.pop ? 'tools' : null; if (!m) return null;
+    const shop = S.has.smithy && S.stock.iron > 1 ? S.first.smithy : S.has.workshop ? S.first.workshop : null, b = shop && this.b(shop), q = b ? this.ring(b.x + b.w / 2, b.y + b.h + .6, p.id % 3) : this.ring(S.x, S.y, 3 + p.id % 8);
+    const m = this.craftWant(S); if (!m) return null;
     return plan('work', { tools: 'Making tools', cloth: 'Weaving cloth', goods: 'Carving household goods' }[m], [go(q.x, q.y), act('craft', 100, { m, shop: b ? 1 : 0 })]);
   },
   job_cook(p, S) { const raw = this.foodOf(S) - S.stock.meal; if (raw < 8 || S.stock.meal > S.pop * 2) return raw < S.pop ? this.job_forager(p, S) : null; const f = this.hearth(p, S), q = this.ring(f.x, f.y, p.id % 4); return plan('work', 'Cooking for everyone', [go(q.x, q.y), act('cook', 75, { fx: f.x > q.x ? 1 : -1 })]); },
