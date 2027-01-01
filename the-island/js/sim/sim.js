@@ -14,6 +14,7 @@ import { Houses } from './houses.js';
 import { Arcs } from './arcs.js';
 import { Outside } from './outside.js';
 import { Director } from './director.js';
+import { God } from './god.js';
 
 export const SAVE_VERSION = 1;
 export const SPEED = .19; // tiles per simulated minute on open ground
@@ -184,5 +185,5 @@ export class Sim {
     return sim;
   }
 }
-for (const M of [Tasks, Social, Society, Build, Events, Fast, History, Houses, Arcs, Outside, Director]) Object.defineProperties(Sim.prototype, Object.getOwnPropertyDescriptors(M));
+for (const M of [Tasks, Social, Society, Build, Events, Fast, History, Houses, Arcs, Outside, Director, God]) Object.defineProperties(Sim.prototype, Object.getOwnPropertyDescriptors(M));
 export { D, age, full, W, H, T };

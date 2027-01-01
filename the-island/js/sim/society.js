@@ -22,7 +22,7 @@ export const Society = {
     this.dailyPeople();
     this.dailyWorld();
     for (const S of this.setts) { if (S.gone) continue; S._m = null; const m = this.members(S); S.pop = m.length; if (!S.pop) { this.abandonSettlement(S); continue; }
-      this.spoil(S); if (S.stock.wood > 420) S.stock.wood = 420 + (S.stock.wood - 420) * .6; this.houseEveryone(S, m); this.shareOut(S); this.politics(S, m); if (this.day % 3 === S.id % 3) this.factionLife(S, m); this.planBuilding(S, m); this.assignJobs(S, m); this.thinkDay(S, m); this.neighbours(S, m); if (S.gone) continue; this.calendar(S, m); S.peak = Math.max(S.peak || 0, S.pop); if (this.day % 7 === S.id % 7) this.housesDay(S); }
+      this.spoil(S); if (S.stock.wood > 420) S.stock.wood = 420 + (S.stock.wood - 420) * .6; if (!this._fast || this.day % 3 === S.id % 3 || S.pop < 40) this.houseEveryone(S, m); this.shareOut(S); this.politics(S, m); if (this.day % 3 === S.id % 3) this.factionLife(S, m); this.planBuilding(S, m); if (!this._fast || this.day % 2 === S.id % 2 || S.pop < 40) this.assignJobs(S, m); this.thinkDay(S, m); this.neighbours(S, m); if (S.gone) continue; this.calendar(S, m); S.peak = Math.max(S.peak || 0, S.pop); if (this.day % 7 === S.id % 7) this.housesDay(S); }
     this.migrate(); this.historyDay();
     this.faiths(); (this.s.pops ||= []); if (this.day % 3 === 0) this.s.pops.push([this.day, this.living.reduce((n, p) => n + (p.dead ? 0 : 1), 0)]);
   },

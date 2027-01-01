@@ -22,9 +22,12 @@
       <div title="People living on the island"><dt>People</dt><dd id="st-pop"></dd></div>
       <div title="Food in store, and how many days it will last"><dt>Food</dt><dd id="st-food"></dd></div>
       <div title="Water in store"><dt>Water</dt><dd id="st-water"></dd></div>
+      <div title="The age the island has reached"><dt>Age</dt><dd id="st-era"></dd></div>
       <div class="wide" title="How the main settlement is doing"><dt>Settlement</dt><dd id="st-status"></dd></div>
     </dl>
     <nav id="views" aria-label="Views">
+      <button data-view="powers" title="Powers" hidden></button>
+      <button data-view="line" title="Bloodline" hidden></button>
       <button data-view="search" title="Search ( / )"></button>
       <button data-view="web" title="Relationship web"></button>
       <button data-view="tree" title="Family tree"></button>
@@ -42,7 +45,7 @@
     <div class="group"><button id="drama" class="txt" aria-pressed="false" title="Let the camera find the drama (F)">Follow the drama</button></div>
     <div class="group zoom" role="group" aria-label="Zoom"><button id="zout" title="Zoom out (-)"></button><button id="zin" title="Zoom in (+)"></button><button id="whole" title="See the whole island (0)"></button></div>
   </footer>
-  <div id="skipmenu" class="pop" hidden><button data-days="3">One month</button><button data-days="36">One year</button><button data-days="360">Ten years</button></div>
+  <div id="skipmenu" class="pop" hidden><button data-days="3">One month</button><button data-days="36">One year</button><button data-days="360">Ten years</button><button data-days="1800">Fifty years</button></div>
   <aside id="panel" hidden aria-label="Details"></aside>
   <section id="drawer" hidden aria-label="View"></section>
 </div>

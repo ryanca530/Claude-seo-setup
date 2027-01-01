@@ -1,0 +1,189 @@
+{
+ "hut": {
+  "object": "Hut",
+  "parts": [
+   "Hut_Walls",
+   "Hut_Roof",
+   "Hut_Details"
+  ],
+  "triangles": 401,
+  "materials": 8,
+  "glb_bytes": 39224,
+  "scale_applied": true,
+  "size_tiles": [
+   3.04,
+   2.08,
+   1.96
+  ]
+ },
+ "timber_house": {
+  "object": "TimberHouse",
+  "parts": [
+   "TimberHouse_Walls",
+   "TimberHouse_Roof",
+   "TimberHouse_Details"
+  ],
+  "triangles": 889,
+  "materials": 9,
+  "glb_bytes": 79036,
+  "scale_applied": true,
+  "size_tiles": [
+   3.09,
+   2.99,
+   2.93
+  ]
+ },
+ "stone_house": {
+  "object": "StoneHouse",
+  "parts": [
+   "StoneHouse_Walls",
+   "StoneHouse_Roof",
+   "StoneHouse_Details"
+  ],
+  "triangles": 824,
+  "materials": 8,
+  "glb_bytes": 72440,
+  "scale_applied": true,
+  "size_tiles": [
+   3.04,
+   3.04,
+   3.0
+  ]
+ },
+ "pine_tree": {
+  "object": "PineTree",
+  "parts": [
+   "PineTree_Trunk",
+   "PineTree_Leaves"
+  ],
+  "triangles": 106,
+  "materials": 2,
+  "glb_bytes": 13668,
+  "scale_applied": true,
+  "size_tiles": [
+   1.46,
+   1.44,
+   2.35
+  ]
+ },
+ "palm_tree": {
+  "object": "PalmTree",
+  "parts": [
+   "PalmTree_Trunk",
+   "PalmTree_Leaves"
+  ],
+  "triangles": 356,
+  "materials": 3,
+  "glb_bytes": 32736,
+  "scale_applied": true,
+  "size_tiles": [
+   2.13,
+   2.11,
+   1.96
+  ]
+ },
+ "jungle_tree": {
+  "object": "JungleTree",
+  "parts": [
+   "JungleTree_Trunk",
+   "JungleTree_Leaves"
+  ],
+  "triangles": 581,
+  "materials": 3,
+  "glb_bytes": 65912,
+  "scale_applied": true,
+  "size_tiles": [
+   1.95,
+   1.5,
+   1.73
+  ]
+ },
+ "fishing_boat": {
+  "object": "FishingBoat",
+  "parts": [
+   "FishingBoat_Hull",
+   "FishingBoat_Gear",
+   "FishingBoat_Sail"
+  ],
+  "triangles": 392,
+  "materials": 6,
+  "glb_bytes": 40992,
+  "scale_applied": true,
+  "size_tiles": [
+   1.94,
+   0.89,
+   1.6
+  ]
+ },
+ "harbor_pier": {
+  "object": "HarborPier",
+  "parts": [
+   "HarborPier_Deck",
+   "HarborPier_Piles",
+   "HarborPier_Goods"
+  ],
+  "triangles": 399,
+  "materials": 4,
+  "glb_bytes": 36468,
+  "scale_applied": true,
+  "size_tiles": [
+   3.3,
+   0.88,
+   0.74
+  ]
+ },
+ "temple": {
+  "object": "Temple",
+  "parts": [
+   "Temple_Steps",
+   "Temple_Cella",
+   "Temple_Columns",
+   "Temple_Roof",
+   "Temple_Brazier"
+  ],
+  "triangles": 955,
+  "materials": 8,
+  "glb_bytes": 86696,
+  "scale_applied": true,
+  "size_tiles": [
+   3.9,
+   2.9,
+   1.11
+  ]
+ },
+ "monument": {
+  "object": "Monument",
+  "parts": [
+   "Monument_Base",
+   "Monument_Obelisk",
+   "Monument_Details"
+  ],
+  "triangles": 256,
+  "materials": 7,
+  "glb_bytes": 32256,
+  "scale_applied": true,
+  "size_tiles": [
+   1.7,
+   1.7,
+   2.3
+  ]
+ },
+ "panther": {
+  "object": "Panther",
+  "parts": [
+   "Panther_Body",
+   "Panther_Head",
+   "Panther_Legs",
+   "Panther_Tail"
+  ],
+  "triangles": 667,
+  "materials": 2,
+  "glb_bytes": 72684,
+  "scale_applied": true,
+  "size_tiles": [
+   1.28,
+   0.33,
+   0.45
+  ]
+ }
+}

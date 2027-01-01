@@ -24,6 +24,8 @@ export const History = {
 
   // A turning point: something after which the island is different. cause says what led to it, effect says what it left.
   turn(title, txt, o = {}) {
+    // the second time something happens it is not the same event, and the record should not read as if it were
+    const seen = this.h.titles ||= {}, base = title, n = seen[base] = (seen[base] || 0) + 1; if (n > 1) title = /^The /.test(base) && n < 7 ? `The ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth'][n]} ${base.slice(4)}` : `${base}, Year ${this.year}`;
     const S = o.S ?? null, e = this.log(o.k || 'turn', txt, o.ids || [], o.x ?? S?.x ?? null, o.y ?? S?.y ?? null, 5, S ? S.id : null, { turn: 1, title, cause: o.cause || null, effect: o.effect || null, arc: o.arc || null });
     const t = { t: this.t, title, txt, k: o.k || 'turn', cause: o.cause || null, effect: o.effect || null, ids: e.ids, x: e.x, y: e.y, sett: e.sett, arc: o.arc || null }; this.h.turns.push(t); if (o.god) t.god = e.god = 1; return t;
   },
@@ -91,11 +93,11 @@ export const History = {
   pressures(S, m) {
     const P = S.press ||= {}, n = S.pop || 1; let kids = 0, leave = 0, w = []; for (const p of m) { const a = age(this, p); if (a >= 5 && a < 14) kids++; if (a >= 18) { w.push(p.wealth); if (p.bel.home < -.3) leave++; } } w.sort((a, b) => a - b); let g = 0, sum = 0; w.forEach((x, i) => { g += (i + 1) * x; sum += x; });
     P.kids = kids; P.leave = leave / (w.length || 1); P.unequal = sum > 0 ? clamp(2 * g / (w.length * sum) - (w.length + 1) / w.length, 0, 1) : 0; P.crowd = clamp(n / this.comfortSize(S) - .7, 0, 2); P.filth = clamp(n / 130 - .35 - (S.has.fountain ? 1.2 : 0) - (S.has.well || 0) * .05, 0, 2);
-    const t = this.fastNode(S, ['broad', 'jungle', 'pine'], n => n.wood >= 2); P.wood = t ? clamp(t._d / 26 - .35, 0, 1.5) : 1.5; let f = 0; for (const p of m) if (p.creed != null) f++; P.faith = f / n;
+    this._from?.delete(S.id + 'broad,jungle,pine'); const t = this.fastNode(S, ['broad', 'jungle', 'pine'], n => n.wood >= 2); P.wood = t ? clamp(t._d / 26 - .35, 0, 1.5) : 1.5; let f = 0; for (const p of m) if (p.creed != null) f++; P.faith = f / n;
   },
   comfortSize(S) { const t = S.tech || {}; return (S.id === 0 ? 95 : 65) + (t.council ? 14 : 0) + (t.sawmill ? 14 : 0) + (t.irrigation ? 22 : 0) + (t.brickwork ? 32 : 0) + (t.mill ? 22 : 0) + (t.harbor ? 22 : 0) + (t.sanitation ? 40 : 0) + (S.seat ? 15 : 0); },
   // how many people the whole island can carry with what it knows
-  capacity() { const t = this.h.tech; let k = 165 + 48 * Math.max(0, this.setts.filter(s => !s.gone && !s.outcast && s.pop > 8).length - 1); for (const [q, v] of [['granary', 15], ['boats', 25], ['kiln', 12], ['forge', 25], ['sawmill', 18], ['clinic', 45], ['irrigation', 85], ['brickwork', 40], ['mill', 75], ['harbor', 60], ['sanitation', 75], ['tokens', 25], ['lighthouse', 20], ['roads', 20]]) if (t[q]) k += v; return Math.min(k, 860); },
+  capacity() { const t = this.h.tech; let k = 165 + 48 * Math.max(0, this.setts.filter(s => !s.gone && !s.outcast && s.pop > 8).length - 1); for (const [q, v] of [['granary', 15], ['boats', 25], ['kiln', 12], ['forge', 25], ['sawmill', 18], ['clinic', 45], ['irrigation', 85], ['brickwork', 40], ['mill', 75], ['harbor', 60], ['sanitation', 75], ['tokens', 25], ['lighthouse', 20], ['roads', 20]]) if (t[q]) k += v; return Math.min(k, 730); },
 
   // an island saved before it had a history: credit it with what it has plainly already done
   adoptOldSave() {
@@ -112,6 +114,7 @@ export const History = {
     if (!ok) return; h.era++; h.eraAt[h.era] = this.t; const E = D.ERAS[h.era], L2 = big.leader && this.get(big.leader); this.turn(`The age of ${E.n}`, `${E.d} ${why}`, { k: 'era', S: big, ids: [L2?.id], cause: why, effect: `${E.opens}. New trouble: ${E.trouble.toLowerCase()}.` }); this.snapMap();
   },
   // a small picture of what stands, so that decades can be laid side by side
-  snapMap() { this.h.maps.push({ y: this.year, n: this.living.length, s: this.setts.filter(s => !s.gone).length, b: this.buildings.filter(b => b.done && !b.tiles).map(b => [Math.round(b.x), Math.round(b.y), b.w, b.h, b.ruin ? 9 : b.type === 'farm' ? 8 : D.BUILD[b.type].q || 7]), r: this.roadCount() }); },
+  mapNow() { const P = [], w = this.world; for (let i = 0; i < w.road.length; i++) if (w.road[i]) P.push(i); return { y: this.year, n: this.living.length, s: this.setts.filter(s => !s.gone).length, b: this.buildings.filter(b => b.done && !b.tiles).map(b => [Math.round(b.x), Math.round(b.y), b.w, b.h, b.ruin ? 9 : b.type === 'farm' ? 8 : D.BUILD[b.type].q || 7]), r: P.length, p: P, t: this.setts.filter(s => !s.gone && !s.outcast).map(s => [s.name, Math.round(s.x), Math.round(s.y), s.pop]) }; },
+  snapMap() { this.h.maps.push(this.mapNow()); },
   roadCount() { let n = 0; for (let i = 0; i < this.world.road.length; i++) n += this.world.road[i]; return n; },
 };

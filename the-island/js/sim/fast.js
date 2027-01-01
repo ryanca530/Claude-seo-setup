@@ -30,6 +30,7 @@ export const Fast = {
   },
 
   fastDay() {
+    this._from?.clear();
     const L = this.living, r = this.rng;
     for (let h = 0; h < 24; h++) { this.t += 60; this.weatherHour(); if (this.anyFire) { this.fireHour(); this.fastBuckets(); } }
     this.healthDay();
@@ -53,7 +54,7 @@ export const Fast = {
   },
 
   // the nearest stand of something, and how far it is to walk there
-  fastNode(S, kinds, ok) { const w = this.world; for (const [d, id] of w.nearList(S.x, S.y, kinds)) { const n = w.nodes[id], o = (n.y | 0) * W + (n.x | 0); if (n.gone || !w.explored[o] || w.block[o] || !ok(n)) continue; n._d = d; return n; } return null; },
+  fastNode(S, kinds, ok) { const w = this.world, L = w.nearList(S.x, S.y, kinds), M = this._from ||= new Map(), key = S.id + kinds.join(); for (let i = M.get(key) || 0; i < L.length; i++) { const d = L[i][0], id = L[i][1], n = w.nodes[id], o = (n.y | 0) * W + (n.x | 0); if (n.gone || !w.explored[o] || w.block[o] || !ok(n)) continue; M.set(key, i); n._d = d; return n; } M.set(key, L.length); return null; },
   fastTake(S, p, kinds, res, want) { let got = 0, guard = 0; while (got < want && guard++ < 6) { const n = this.fastNode(S, kinds, n => n[res] >= 2); if (!n) break; const g = Math.min(n[res], want - got); n[res] -= g; got += g; if (res === 'wood' && n.wood < .5) { n.gone = this.day + 1; n.wood = 0; n.food = 0; } } return got; },
 
   fastWork(p, S, B) {

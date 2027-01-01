@@ -20,7 +20,12 @@ export const Director = {
     if (day % 3 === 0) { this.eraCheck(); this.brew(); for (const S of T) this.pressures(S, this.members(S)); } this.tradeDay();
     if (!h.used.last && this.year > 40 && day % 9 === 0) { const E = this.living.filter(p => !p.dead && p.gen < 2 && p.born < 0); if (E.length === 1) this.startArc('last', this.S(E[0]), { p: E[0].id }); else if (!E.length) { const p = this.people.filter(p => p.born < 0 && !p.left).sort((a, b) => b.died - a.died)[0]; if (p) this.startArc('last', T[0], { p: p.id }); } }
     for (const f of h.feuds) if (!f.end) { f.heat = Math.max(0, f.heat - .012); if (day % 36 === f.id % 36 && (f.heat < 8 || !this.famIn(f.a).length || !this.famIn(f.b).length)) { f.end = day; f.how = f.heat < 8 ? 'it wore out' : 'one of the families died out'; } }
+    if (day % Y === 7) this.tidy();
     if (day > 0 && day % (10 * Y) === 0) this.audit();
+  },
+  // the long dead are remembered for a few things and a few people
+  tidy() {
+    for (const p of this.people) { if (!p.dead || p.slim || p.left || this.day - p.died < 2 * Y) continue; p.slim = 1; const r = Object.entries(p.rel).sort((a, b) => Math.abs(b[1].aff) + b[1].res - Math.abs(a[1].aff) - a[1].res).slice(0, 8); p.rel = Object.fromEntries(r); p.mem = p.mem.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 8).sort((a, b) => a.t - b.t); }
   },
   // if the island empties, or never spreads, the record says why
   writeCollapse() { const h = this.h, d = this.people.filter(p => p.dead && !p.left).slice(-12), how = {}; for (const p of d) how[p.cause] = (how[p.cause] || 0) + 1; h.collapse = { y: this.year, why: `The last people died ${Object.keys(how).slice(0, 3).join(', ')}.` }; this.turn('The island falls silent', `In Year ${this.year} the last fire on ${this.world.name} goes out. ${h.collapse.why}`, { k: 'end', cause: h.turns.at(-1)?.title || null, effect: 'The goats come down into the lanes.' }); },

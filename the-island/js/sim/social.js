@@ -24,7 +24,10 @@ export const Social = {
   bond(a, b, d) { this.feel(a, b, d); this.feel(b, a, d); },
   remember(p, k, o, v, s) { p.mem.push({ t: this.t, k, o: o ? o.id : null, v, s }); if (p.mem.length > 26) { let w = 0, ws = 1e9; for (let i = 0; i < p.mem.length - 3; i++) { const m = p.mem[i], q = Math.abs(m.v) * 12 - (this.t - m.t) / D.DAY * .1; if (q < ws) { ws = q; w = i; } } p.mem.splice(w, 1); } },
   kin(a, b) { // 3 immediate, 2 close, 1 cousin, 0 none
-    if (a.spouse === b.id) return 3; const pa = [a.mother, a.father].filter(Boolean), pb = [b.mother, b.father].filter(Boolean);
+    if (a.spouse === b.id) return 3; const K = this._kin ||= new Map(), k = a.id * 1e5 + b.id; let v = K.get(k); if (v === undefined) { if (K.size > 3e5) K.clear(); K.set(k, v = this.blood(a, b)); } return v; // blood never changes, so it is worked out once
+  },
+  blood(a, b) {
+    const pa = [a.mother, a.father].filter(Boolean), pb = [b.mother, b.father].filter(Boolean);
     if (pa.includes(b.id) || pb.includes(a.id)) return 3; if (pa.some(i => pb.includes(i)) || a.sib?.includes(b.id)) return 3;
     const gp = ps => ps.flatMap(i => { const q = this.get(i); return q ? [q.mother, q.father].filter(Boolean) : []; }), ga = gp(pa), gb = gp(pb);
     const sib = (x, y) => { const X = this.get(x), Y = this.get(y); return X && Y && x !== y && (X.sib?.includes(y) || [X.mother, X.father].some(i => i && (i === Y.mother || i === Y.father))); };
