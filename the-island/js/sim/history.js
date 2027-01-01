@@ -59,7 +59,7 @@ export const History = {
       case 'sanitation': return .3 + (P.filth || 0) * 1.4 + (f.sickDead || 0) * .05; case 'lighthouse': return .3 + (f.boatLost || 0) * .5 + (h.used.traders ? .8 : 0) + (S.spec === 'port' ? .6 : 0); case 'shipbuilding': return .3 + (P.leave || 0) * 2 + (S.spec === 'port' ? .7 : 0) + (h.used.traders ? .5 : 0); case 'press': return .4 + (h.stance ? 1 : 0) + (P.unequal || 0);
     } return .5;
   },
-  techCost(k) { const q = D.TECH[k]; return q.cost * [1, 1.7, 2.8, 3.4, 3][q.era]; },
+  techCost(k) { const q = D.TECH[k]; return q.cost * [1, 2.1, 4.4, 3.9, 3.2][q.era]; },
   spark(S, k, pts, why) { if (!S || S.tech?.[k]) return; const q = (S.think ||= {})[k] ||= { p: 0 }; q.p += pts * this.techCost(k); q.why = why; }, // an accident or a shock that teaches something; pts is a share of the whole
   thinkDay(S, m) {
     S.tech ||= {}; const day = this.day; if (S.outcast || S.pop < 9) return; const open = [];

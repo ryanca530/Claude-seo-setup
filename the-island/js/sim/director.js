@@ -17,7 +17,7 @@ export const Director = {
   },
   historyDay() {
     const h = this.h, day = this.day; this.arcsDay(); const T = this.towns(); if (!T.length) { if (!h.collapse) this.writeCollapse(); return; }
-    if (day % 3 === 0) { this.eraCheck(); this.brew(); for (const S of T) this.pressures(S, this.members(S)); } this.tradeDay();
+    if (day % 3 === 0) { this.eraCheck(); this.brew(); for (const S of T) { this.pressures(S, this.members(S)); if (S.gov === 'circle' && S.tech.council && S.has.hall && S.pop > 90 && day - S.founded > 20 * Y && !this.arcOn('reform', S) && this.rng.chance(.012)) { S.gov = 'council'; S.govAt = day; this.log('law', `There are too many people in ${S.name} to fit round one fire. Each lane sends somebody to the hall instead, and they call it a council.`, [S.leader], S.x, S.y, 4, S.id); } } } this.tradeDay();
     if (!h.used.last && this.year > 40 && day % 9 === 0) { const E = this.living.filter(p => !p.dead && p.gen < 2 && p.born < 0); if (E.length === 1) this.startArc('last', this.S(E[0]), { p: E[0].id }); else if (!E.length) { const p = this.people.filter(p => p.born < 0 && !p.left).sort((a, b) => b.died - a.died)[0]; if (p) this.startArc('last', T[0], { p: p.id }); } }
     for (const f of h.feuds) if (!f.end) { f.heat = Math.max(0, f.heat - .012); if (day % 36 === f.id % 36 && (f.heat < 8 || !this.famIn(f.a).length || !this.famIn(f.b).length)) { f.end = day; f.how = f.heat < 8 ? 'it wore out' : 'one of the families died out'; } }
     if (day % Y === 7) this.tidy();

@@ -1,0 +1,21 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { launch, playwright } from './browser.mjs';
+const skip = !playwright && 'Playwright is not installed';
+test('the way to watch is a clear choice, and powers stay out of the way until asked for', { skip, timeout: 100000 }, async () => {
+  const { page, errors, ready, close } = await launch(8131, { viewport: { width: 1280, height: 760 } }, '?fresh'); try {
+    const ev = f => page.evaluate(f); await page.waitForSelector('#dialog .modes'); assert.equal(await page.locator('#dialog .modes button').count(), 3); await page.keyboard.press('Escape'); assert.ok(await page.isHidden('#dialog')); assert.equal(await ev(() => island.sim.mode), 'observer'); for (const v of ['powers', 'line']) assert.ok(await page.isHidden(`[data-view=${v}]`), 'an observer sees no powers and no goals');
+    // god
+    await page.click('#sp0'); await page.click('[data-view=menu]'); await page.click('[data-act="mode:god"]'); assert.ok(await page.isVisible('[data-view=powers]')); assert.equal(await page.locator('.pow').count(), 18); const p0 = await ev(() => island.sim.godPower()); await page.click('[data-act="pow:rain"]'); assert.ok(await ev(() => island.sim.godPower()) < p0); await page.click('[data-act="pow:sign"]'); assert.equal(await ev(() => island.ui.armed), 'sign'); await page.keyboard.press('Escape'); assert.ok(!await ev(() => island.ui.armed), 'Esc changes your mind'); const p1 = await ev(() => island.sim.godPower());
+    await page.click('[data-act="pow:sign"]'); await page.mouse.click(560, 400); await page.waitForTimeout(200); assert.ok(await ev(() => island.sim.godPower()) < p1); assert.ok(await ev(() => island.sim.h.turns.some(t => t.god)), 'it is written into the history');
+    // bloodline
+    await page.click('[data-view=menu]'); await page.click('[data-act="mode:bloodline"]'); assert.ok(await page.isHidden('[data-view=powers]')); await page.locator('[data-act^="line:"]').first().click(); assert.equal(await page.locator('.goals li').count(), 8); assert.ok(await ev(() => island.sim.s.line.id) > 0);
+    // history survives the switch back, and every tab opens
+    await page.click('[data-view=menu]'); await page.click('[data-act="mode:observer"]'); assert.ok(await page.isHidden('[data-view=line]')); await page.click('#skip'); await page.click('#skipmenu [data-days="360"]'); await page.waitForFunction(() => !island.busy, null, { timeout: 60000 }); assert.ok((await page.locator('#drawer').innerText()).length > 200); await page.click('[data-view=history]'); for (const t of ['turns', 'map', 'known', 'all']) { await page.click(`[data-act="chron:${t}"]`); assert.ok((await page.locator('#drawer').innerText()).length > 60, t); }
+    await page.click('[data-view=menu]'); await page.click('[data-act="art:drawn"]'); await page.waitForTimeout(400); await page.click('[data-act="art:models"]'); await page.waitForTimeout(400); assert.ok(await ev(() => island.ui && document.querySelector('canvas').width > 0)); await ready(); assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+test('a phone gets the same choice and the same powers', { skip, timeout: 60000 }, async () => {
+  const { page, errors, close } = await launch(8132, { ...playwright.devices['iPhone 13'], defaultBrowserType: undefined }, '?fresh'); try {
+    const inside = async w => assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#ui button, #dialog button')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('.scroll') && (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1); }).map(e => e.id || e.textContent.slice(0, 20) || e.title)), [], w); await page.waitForSelector('#dialog .modes'); await inside('chooser'); await page.tap('#dialog [data-act="mode:god"]'); await page.waitForSelector('.pow'); await inside('powers'); await page.tap('[data-act="pow:sign"]'); assert.ok(await page.isHidden('#drawer'), 'the island can be seen to aim at'); await page.touchscreen.tap(190, 330); await page.waitForTimeout(200); assert.ok(await page.evaluate(() => island.sim.h.turns.some(t => t.god)));
+    await page.evaluate(() => island.ui.setMode('bloodline')); await inside('bloodline'); assert.deepEqual(errors, []);
+  } finally { await close(); }
+});

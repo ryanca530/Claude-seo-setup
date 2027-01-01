@@ -1,0 +1,2 @@
+import { century } from './century.mjs';
+century(1);

@@ -181,7 +181,7 @@ export class World {
     const fe = this.pois.find(p => p.k === 'iron'); cluster('iron', fe.x, fe.y, 7, 2.2, 80);
     const gr = this.pois.find(p => p.k === 'grove'); cluster('fruit', gr.x, gr.y, 0, 3, 0);
     for (let i = 0; i < 12; i++) { const z = this.nearestReach(gr.x + rng.range(-4, 4), gr.y + rng.range(-4, 4)); add('fruit', z.x, z.y, 14, 4, 0); }
-    this.nodeBy = {}; for (const n of nodes) (this.nodeBy[n.k] ||= []).push(n.id);
+    this.nodeBy = {}; this.ore = new Uint8Array(N); for (const n of nodes) { (this.nodeBy[n.k] ||= []).push(n.id); if (n.k === 'stone' || n.k === 'clay' || n.k === 'iron') this.ore[(n.y | 0) * W + (n.x | 0)] = 1; } // nobody builds on top of a pit
     // fishing spots and drinking places
     this.fish = []; this.fresh = [];
     const cand = [];

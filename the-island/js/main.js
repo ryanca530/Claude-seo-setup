@@ -20,7 +20,7 @@ class App {
     const q = new URLSearchParams(location.search), fresh = q.has('fresh') || q.has('seed'), saved = fresh ? null : await store.get('auto').catch(() => null); let ok = false;
     if (saved) try { await this.loadPack(saved, true); ok = true; } catch { /* an old or damaged save: begin again */ } if (!ok) await this.start(q.get('seed') || DEFAULT, true); requestAnimationFrame(t => { this.last = t; this.frame(t); }); setInterval(() => { if (!this.busy && this.speed && !document.hidden) this.ui.saveTo('auto'); }, 60000);
   }
-  async start(seed, first) { this.seedText = String(seed); const n = seedOf(this.seedText); const crowd = Number(new URLSearchParams(location.search).get('people')) || 80; const mode = new URLSearchParams(location.search).get('mode'); await this.use(() => new Sim(n, Math.min(200, Math.max(10, crowd))), first); this.opening(); if (mode) this.ui.setMode(mode); else this.ui.askMode(); }
+  async start(seed, first) { this.seedText = String(seed); const n = seedOf(this.seedText); const crowd = Number(new URLSearchParams(location.search).get('people')) || 80; const mode = new URLSearchParams(location.search).get('mode'); await this.use(() => new Sim(n, Math.min(200, Math.max(10, crowd))), first); this.opening(); if (first && mode) this.ui.setMode(mode); else this.ui.askMode(); }
   async loadPack(v, first) { const sim = Sim.load(v.data); this.seedText = String(v.seed ?? sim.seed); await this.use(() => sim, first); const S = this.ui.mainS(), p = this.r.P(S.x, S.y); Object.assign(this.r.cam, { x: p.x, y: p.y, z: this.openZ() }); }
   async loadText(s) { const o = JSON.parse(s); await this.loadPack(o.data ? o : { data: s }); this.ui.open(null); }
   async use(make, first) {
